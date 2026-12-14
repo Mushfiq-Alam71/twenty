@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
+import { mergePartialRecordIntoRecord } from '@/object-record/record-store/utils/mergePartialRecordIntoRecord';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { useStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
@@ -32,8 +33,17 @@ export const RecordShowPageResourceEffect = ({
       return;
     }
 
-    if (!isDeeplyEqual(previousRecord, record)) {
-      store.set(recordAtom, record);
+    // The show page loads relations with identifier fields only, so replacing
+    // the record would drop richer nested fields other views already loaded.
+    const mergedRecord = isDefined(previousRecord)
+      ? mergePartialRecordIntoRecord({
+          currentRecord: previousRecord,
+          partialRecord: record,
+        })
+      : record;
+
+    if (!isDeeplyEqual(previousRecord, mergedRecord)) {
+      store.set(recordAtom, mergedRecord);
     }
   }, [loading, record, recordId, store]);
 

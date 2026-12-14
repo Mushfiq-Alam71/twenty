@@ -1,6 +1,7 @@
 import { filterRecordOnGqlFields } from '@/object-record/cache/utils/filterRecordOnGqlFields';
 import { type RecordGqlFields } from 'twenty-shared/types';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
+import { mergePartialRecordIntoRecord } from '@/object-record/record-store/utils/mergePartialRecordIntoRecord';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { useCallback } from 'react';
 import { useStore } from 'jotai';
@@ -49,10 +50,10 @@ export const useUpsertRecordsInStore = () => {
           : currentRecord;
 
         if (!fastDeepEqual(filteredCurrentRecord, filteredPartialRecord)) {
-          const updatedRecord = {
-            ...currentRecord,
-            ...filteredPartialRecord,
-          };
+          const updatedRecord = mergePartialRecordIntoRecord({
+            currentRecord,
+            partialRecord: filteredPartialRecord,
+          });
           store.set(
             recordStoreFamilyState.atomFamily(partialRecord.id),
             updatedRecord,
